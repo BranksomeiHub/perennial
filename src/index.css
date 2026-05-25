@@ -1,0 +1,18 @@
+/* src/index.css */
+@import "tailwindcss";
+
+@theme {
+  /* Define our custom palette directly in CSS */
+  --color-archive-burgundy: #1E0A3C;
+  --color-archive-shelf: #b0b0b0;
+  --color-book-pink: #f9d8e5;
+  --color-book-green: #2d5e3c;
+  --color-book-grey: #bebebe;
+  --color-book-blue: #c6e2ff;
+  --color-book-yellow: #ffeb3b;
+}
+
+/* Apply the dark burgundy background globally */
+body {
+  @apply bg-archive-burgundy font-sans;
+}
