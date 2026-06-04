@@ -13,15 +13,15 @@ const Book = ({ data, isExpanded, onExpand, onSelectBook, scale = 1 }) => {
   const currentWidth = isExpanded ? 350 * scale : data.width * scale;
   const currentHeight = data.height * scale;
 
-  // 1. Dynamic border: Crisp white outline for unexpanded Coming Soon books
-  const borderStyle = isComingSoon && !isExpanded 
+  // 1. Permanent white outline for Coming Soon books in both states
+  const borderStyle = isComingSoon 
     ? 'border-2 border-white/80' 
     : 'border border-black/5';
 
-  // 2. Dynamic background/shadow: Completely transparent and shadowless when closed
-  const appearanceStyle = isExpanded 
-    ? 'shadow-2xl z-50 bg-white' 
-    : (isComingSoon ? 'shadow-none z-10 bg-transparent' : 'shadow-md z-10');
+  // 2. Keep it transparent and shadowless even when expanded (but maintain high z-index)
+  const appearanceStyle = isComingSoon
+    ? `${isExpanded ? 'z-50' : 'z-10'} bg-transparent shadow-none`
+    : (isExpanded ? 'shadow-2xl z-50 bg-white' : 'shadow-md z-10');
 
   return (
     <motion.div
@@ -44,7 +44,10 @@ const Book = ({ data, isExpanded, onExpand, onSelectBook, scale = 1 }) => {
             isComingSoon 
               ? 'bg-transparent' 
               : (!data.spineImage ? data.spineColor : 'bg-transparent')
-          } ${isExpanded ? 'border-r border-black/10' : ''}`}
+          } ${
+            // Gives the interior spine line a matching white wireframe look when expanded
+            isExpanded && isComingSoon ? 'border-r-2 border-white/30' : (isExpanded ? 'border-r border-black/10' : '')
+          }`}
           style={{ 
             width: data.width * scale,
             ...(data.spineImage && {
@@ -60,7 +63,6 @@ const Book = ({ data, isExpanded, onExpand, onSelectBook, scale = 1 }) => {
             style={{ 
               writingMode: 'vertical-rl',
               fontSize: `${16 * scale}px`,
-              // Only apply the dark drop shadow to actual issues, keep Coming Soon text clean
               textShadow: isComingSoon ? 'none' : '0px 2px 6px rgba(0,0,0,0.75)' 
             }}
           >
@@ -72,22 +74,23 @@ const Book = ({ data, isExpanded, onExpand, onSelectBook, scale = 1 }) => {
         <div 
             className={`flex-grow h-full relative transition-opacity duration-300 overflow-hidden ${isExpanded ? 'opacity-100' : 'opacity-0'}`}
             style={{
-              backgroundImage: `url('${data.coverImage}')`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
+              // MODIFIED: Only mount the background image if it is NOT a coming soon slot
+              ...(!isComingSoon && {
+                backgroundImage: `url('${data.coverImage}')`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              })
             }}
             onClick={(e) => { 
               e.stopPropagation(); 
-              if (isExpanded) {
-                if (!isComingSoon) {
-                  onSelectBook(data); 
-                }
+              if (isExpanded && !isComingSoon) {
+                onSelectBook(data); 
               }
             }}
         >
-          {/* Renders the dark overlay when a "Coming Soon" book expands */}
+          {/* MODIFIED: Completely transparent background layout with just the clean outline badge */}
           {isComingSoon && isExpanded && (
-            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+            <div className="absolute inset-0 bg-transparent flex items-center justify-center">
               <span 
                 className="text-white font-serif font-bold tracking-widest uppercase border-2 border-white px-6 py-3"
                 style={{ fontSize: `${20 * scale}px` }}
